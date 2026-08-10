@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import TeelaDesignSystem
 
 struct ContentView: View {
     var body: some View {
@@ -13,6 +14,7 @@ struct ContentView: View {
             Image(systemName: "globe")
                 .imageScale(.large)
                 .foregroundStyle(.tint)
+            Spacer().frame(height: Spacing.lg)
             Text("Hello, world!")
         }
         .padding()
