@@ -1,0 +1,21 @@
+# macOS
+.DS_Store
+
+# Xcode
+xcuserdata/
+*.xcuserstate
+DerivedData/
+
+# Swift Package Manager
+.build/
+.swiftpm/xcode/xcuserdata/
+
+# Android / Gradle
+android/build/
+android/*/build/
+android/.gradle/
+android/local.properties
+
+# IDEs
+.idea/
+*.iml
