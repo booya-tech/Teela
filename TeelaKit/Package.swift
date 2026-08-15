@@ -25,6 +25,7 @@ let package = Package(
         // "priority high" as a colour, not as a domain type.
         .target(
             name: "TeelaDesignSystem",
+            resources: [.process("Resources")],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
         .testTarget(
