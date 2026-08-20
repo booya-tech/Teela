@@ -16,6 +16,17 @@ android/*/build/
 android/.gradle/
 android/local.properties
 
+# Android extras
+android/.kotlin/
+android/captures/
+android/**/.cxx/
+*.hprof
+
+# Signing — never commit
+*.jks
+*.keystore
+keystore.properties
+
 # IDEs
 .idea/
 *.iml
