@@ -6,12 +6,14 @@
 //
 
 import SwiftUI
+import TeelaDesignSystem
 
 @main
 struct TeelaApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .teelaTypeScaleCap()
         }
     }
 }

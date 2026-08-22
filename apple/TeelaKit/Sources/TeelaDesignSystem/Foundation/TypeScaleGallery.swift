@@ -12,6 +12,14 @@ private struct Role: View {
     let name: String
     let style: TypeStyle
     let sample: String
+    @ScaledMetric private var pointSize: CGFloat
+
+    init(name: String, style: TypeStyle, sample: String) {
+        self.name = name
+        self.style = style
+        self.sample = sample
+        _pointSize = ScaledMetric(wrappedValue: style.size, relativeTo: style.textStyle)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
@@ -24,16 +32,20 @@ private struct Role: View {
     }
 
     private var detail: String {
-        let natural = String(format: "%.1f", style.naturalLineHeight)
-        let target = style.lineHeight.map { String(format: "%.0f", $0) } ?? "—"
+        let spec = String(format: "%g", style.size)
+        let now = String(format: "%.1f", pointSize)
+        let natural = String(format: "%.1f", style.naturalLineHeight(at: pointSize))
+        let target = style.lineHeight.map { String(format: "%.0f", $0 * pointSize / style.size) } ?? "—"
         let reach = style.lineHeight.map {
-            $0 < style.naturalLineHeight ? "unreachable" : "+\(String(format: "%.2f", style.lineSpacing))"
+            $0 * pointSize / style.size < style.naturalLineHeight(at: pointSize)
+                ? "unreachable"
+                : "+" + String(format: "%.2f", style.lineSpacing(at: pointSize))
         } ?? "—"
-        return "\(name) · \(Int(style.size))pt · line \(target)/nat \(natural) · \(reach)"
+        return "\(name) · \(spec)→\(now)pt · line \(target)/nat \(natural) · \(reach)"
     }
 }
 
-#Preview("Type · Meridian roles") {
+private var gallery: some View {
     ScrollView {
         VStack(alignment: .leading, spacing: Spacing.xl) {
             Role(name: "date", style: .date, sample: "3 August")
@@ -49,5 +61,15 @@ private struct Role: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
     .background(Color.system.bg.base)
+}
+
+#Preview("Type · default") { gallery }
+
+#Preview("Type · AX1 ceiling") {
+    gallery.environment(\.dynamicTypeSize, .accessibility1)
+}
+
+#Preview("Type · AX5, capped") {
+    gallery.teelaTypeScaleCap().environment(\.dynamicTypeSize, .accessibility5)
 }
 #endif
