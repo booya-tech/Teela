@@ -30,3 +30,4 @@ keystore.properties
 # IDEs
 .idea/
 *.iml
+.vscode/
