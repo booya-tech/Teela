@@ -31,6 +31,7 @@ the diff.
 | Task-row checkbox | 22 pt, row is 58 tall | 22 dp visual; the **whole 58 dp row** is not the toggle — only the checkbox column is | Tapping a row opens it. Tapping the check completes it. Two targets, one row. |
 | Unit | pt | dp | 1:1 numerically. Never write `sp` for a dimension or `dp` for type. |
 | Type sizes | pt | **sp** | Android users scale text and expect it to work. Every size in the spec's type table is `sp`. |
+| Scaling ceiling | `.dynamicTypeSize(...accessibility1)` at the root | clamp `fontScale` to **1.65** in the theme's `Density` | Same ceiling, different lever — see **Type › Scaling** in [`meridian-spec.md`](./meridian-spec.md). The limit is the task row's geometry, which both platforms share, so this is *not* a divergence in behaviour. Only the mechanism differs. Do not let Android scale past it "because Material allows it" — the ledger breaks identically. |
 
 ### Motion and feedback
 
@@ -82,6 +83,15 @@ the diff.
   not automatically the same layout.
 - **Now-rule animation.** The rule moves as time passes. Whether it animates or jumps is
   undecided, and it should be the same answer on both platforms.
+- **Day-window editor.** Seven per-weekday time windows — see **The day window** and **Not
+  yet designed** in [`meridian-spec.md`](./meridian-spec.md). Unspecced on both platforms; no
+  frame exists. When it lands, the *picker* is where a real divergence is likely — iOS wants
+  a wheel, Material wants its time-picker dialog —
+  but the **window model, the clamp and the closed-day strings are shared behaviour and must
+  not diverge.** Note it here before changing either.
+- **Now-rule at day close.** The spec drops the rule entirely once the window closes. That is
+  shared behaviour, not an iOS detail — but Android's version has to survive a configuration
+  change mid-transition, which iOS does not. If that forces a difference, record it.
 
 ---
 

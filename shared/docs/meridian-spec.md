@@ -21,18 +21,46 @@ everywhere, and that is deliberate.
 
 - Time already spent **recedes** onto `bg/field`.
 - Time still ahead sits **raised** on `bg/raised`.
-- A single **1.5px `mint/300` rule** labelled `NOW 2:40 PM` marks the present. It cuts
+- A single **1.5px `mint/300` rule** labelled `NOW` marks the present. It cuts
   *through* the Daily card, so that card is half-spent and half-open.
 
 Every screen restates that one fact in its own register:
 
 | Screen | How it says it |
 |---|---|
-| Today | header — `1h 25m planned / 7h 20m left today` |
-| Add task | readout under the chips — `45m / leaves 6h 35m today` |
+| Today | header — `1h 25m ahead / 6h 20m left today` |
+| Add task | readout under the chips — `45m / leaves 5h 35m today` |
 | Edit task | same readout, under the attribute rows |
 | Calendar | load bar per day cell; header — `27 tasks scheduled / 2 days full` |
 | Sign in | the app mark **is** the mechanism — `bg/field` block, `mint/300` rule, open `bg/raised` |
+
+### The day window
+
+The day is finite because **the user says where it starts and ends** — not because the clock
+does. Each weekday carries its own window. They default to `9:00 AM – 9:00 PM` and are
+identical until edited.
+
+Stored as two clock times, never as a start plus a duration. People think *"I work 9 to 6"*,
+and the end time is what the readout counts toward — store what you display against.
+
+```
+left today = clamp(end − max(now, start), 0 … end − start)
+```
+
+The clamp is the whole design, and both ends of it matter:
+
+- **Before the window opens** the number sits at the window's full length. At 7:00 AM against
+  a 9–9 window it reads `12h 00m` and stays there until 9:00. It never counts hours the user
+  has declared off — and it never drops two hours on its own at 9:00, which is what an
+  unclamped count would do.
+- **After the window closes** it floors at zero, and the readout is *replaced* rather than
+  recalculated (see [Content rules](#7-content-rules)) — because `1h 30m ahead / 0m left today` is a sentence arguing with
+  itself.
+
+`left today` is **pure clock. It never subtracts planned work.** The readout's two halves are
+demand and supply; make one depend on the other and they collapse into restating each other.
+
+There is no editor for the window yet — see [Not yet designed](#8-not-yet-designed).
 
 ### Prohibitions
 
@@ -45,14 +73,33 @@ These were tried and cut. Do not reintroduce them on Android.
 - No full-width dashed "Add a task" row **inside a populated group** — three of them push a
   group off-screen. The dashed row survives **only as a group's empty state**.
 
+**Numbers cut in the count audit.** The Today frame carried 14 numbers for 6 tasks. These
+five went; the reasoning is here so they don't creep back in on either platform.
+
+- **No group totals.** `DAILY · 2h 20m` contradicted the header — it summed every row, while
+  the header summed only the rows below the now-rule, and nothing on screen said which was
+  which. It also counted time already spent, which the user cannot act on. Anytime and Weekly
+  were worse: they have no slots, so a sum of their durations has no referent at all.
+- **No timestamp on the now-rule.** The OS draws a clock at the top of every screen. The
+  rule's *position* carries the information and `NOW` labels it; `2:40 PM` only repeated the
+  status bar, and made the app's one non-hairline line compete with system chrome.
+- **No duration on a completed row.** A duration is an estimate you set beforehand. Once the
+  row is struck through it is spent time — unactionable, and it kept the ledger column loud
+  for rows that are finished.
+- **No zero counts.** `WEEKLY · 0` sat directly above a card already reading *Add a weekly
+  task*. A number rendering the absence of things says nothing twice.
+- **No total counts.** `DAILY · 4` counted rows, one done and one missed. The count is
+  **remaining** or it is decoration.
+
 ### Invariants
 
 - **The now-rule is the only non-hairline line.** Everything else is `border/hairline` at 1px.
 - **Dividers inset past the checkbox column** — 51px in task cards, 46px in subtasks,
   16px in attribute rows. They never run full-bleed.
 - **Every group header carries a `+`.** No exceptions, including empty groups.
-- **Mono numbers right-align into a ledger column** — durations, group totals, clock
-  times, counts. They share a right edge down the screen.
+- **Mono numbers right-align into a ledger column** — durations, clock times, counts. They
+  share a right edge down the screen. (Group totals were in this list and were cut; the
+  invariant survives, its membership shrank.)
 - Sheets sit over a scrim of **`mint/900` at 45%**. `mint/900` is the only mode-invariant
   token (near-black in both modes), which is why it is the only thing that can scrim.
 
@@ -109,12 +156,46 @@ Measured styles:
 | Body / attribute label | Instrument Sans Regular | ~15 | 17 | — |
 | Duration (row, right) | Martian Mono Medium | 10 | — | −0.20 |
 | Eyebrow (`MONDAY`, `EMAIL`, `SUBTASKS · 1/3`) | Martian Mono Medium | 10 | — | **+1.40** |
-| Group pill (`DAILY · 4`) | Martian Mono Medium | 10 | — | +1.40 |
+| Group pill (`DAILY · 3`) | Martian Mono Medium | 10 | — | +1.40 |
 | Capacity readout | Martian Mono Regular | 10 | — | +0.10 |
-| Now label (`NOW 2:40 PM`) | Martian Mono Medium | 10 | — | +1.40 |
+| Now label (`NOW`) | Martian Mono Medium | 10 | — | +1.40 |
 
 **The `/` in every readout is `text/faint`,** flanked by 7px gaps — the two halves are
 `text/secondary` and `text/muted` respectively. It is a separator, not punctuation.
+
+### Scaling
+
+Type follows the OS text-size setting, **up to a ceiling of one accessibility step**
+(iOS `AX1`). Tracking scales with it; the sizes above are the values at the system
+default.
+
+**Roles do not scale at the same rate.** Each is pinned to the platform text style
+closest to its size, and small styles scale hardest:
+
+| Role | Scale at the ceiling |
+|---|---|
+| Date | 1.26× |
+| Headline | 1.36× |
+| Task title, body | 1.55× |
+| Task meta | 1.68× |
+| Duration, eyebrow, capacity | **1.93×** |
+
+That divergence is the constraint. Mono numbers grow faster than the titles beside
+them, so the ledger column widens against a title column that is growing more slowly:
+
+| | Task row | `1h 25m` | Share of the row's text region |
+|---|---|---|---|
+| Default | 57.3 | 42.0 | 15% |
+| Ceiling | 76.9 | 81.1 | **29%** |
+| Uncapped max | 125.8 | 130.9 | 46% |
+
+At default the row measures 57.3 against the drawn 58 — the row height *is* the natural
+height of this type stack, which is why it has no slack. At the ceiling the duration
+column has nearly doubled its share. Past that the title is squeezed to unreadable.
+
+Going past the ceiling needs a **reflow**, not a smaller font: duration below the title
+rather than beside it, and calendar day cells restacked. No frame exists for either.
+Per [Not yet designed](#8-not-yet-designed), do not invent them — ask for one, then raise the ceiling.
 
 ---
 
@@ -126,8 +207,8 @@ They split by whether they are time-bound, and that split is what keeps the mech
 coherent:
 
 - **Daily** is the *only* group the NOW rule and the spent/ahead shading apply to.
-- **Anytime** and **Weekly** have no slots, so nothing in them can be "spent". They stay
-  fully raised, always.
+- **Anytime** and **Weekly** have no slots, so nothing in them can be "spent" — and nothing
+  in them can be **missed** either (see [Task row](#5-task-row)). They stay fully raised, always.
 
 Do not generalise this into "sections have an optional now-rule". Two of the three can
 never have one.
@@ -154,14 +235,26 @@ Component set `Task row` (`94:16`), three states.
 | State | Meaning | Treatment |
 |---|---|---|
 | `Open` | ahead of now | title `text/primary`, empty check |
-| `Done` | completed | check filled `mint/500` with a `mint/900` tick, title struck through and demoted |
-| `Missed` | past its slot and still unchecked | the only state that reads as a problem — see Figma `94:10` before implementing |
+| `Done` | completed | check filled `mint/500` with a `mint/900` tick, title struck through and demoted, **duration hidden** |
+| `Missed` | past its slot **or past the day window**, and still unchecked | the only state that reads as a problem — see Figma `94:10` before implementing |
+
+**Only Daily rows can be missed.** The other two sections have no slots, so there is nothing
+for a row to be late against. A `Missed` row in Anytime or Weekly is a bug.
+
+The day window is the second trigger: once it closes, every unchecked Daily row is missed
+regardless of its slot. A 4:00 PM task and a task with no slot at all both read as missed at
+11:00 PM, because the day the user defined is over either way.
 
 ---
 
 ## 6. Screens
 
 ### 6.1 Today (`106:66` light / `106:67` dark)
+
+> **The reference frames predate the count audit.** They still draw group totals, a
+> timestamped now-rule, `WEEKLY · 0`, a duration on the done row, and `7h 20m left today`
+> against an implied 10:00 PM end. Where this section and the frame disagree, **this section
+> wins.** Geometry in the frame is still good; its numbers are not.
 
 **Header** — gutter 20, width 350, height 102.
 
@@ -170,14 +263,32 @@ Component set `Task row` (`94:16`), three states.
   15×15 plus glyph).
 - Gap 11.
 - Date block, gap 7 between the two lines: `3 August` at 34/36, then the capacity readout
-  `1h 25m planned / 7h 20m left today`.
+  `1h 25m ahead / 6h 20m left today`.
+
+The readout is the screen's whole thesis in one line. Read it as a comparison, not two facts:
+
+```
+1h 25m ahead   /   6h 20m left today
+    demand              supply
+```
+
+`1h 25m vs 6h 20m` is a comfortable day. `8h 30m vs 2h 15m` is an overcommitted one, visible
+before it is felt. **Left is the sum of Daily rows below the now-rule; right is clock against
+the day window** (see [The day window](#the-day-window)). They are deliberately measured differently — that is what makes the
+pair worth printing.
+
+The readout is **not a tap target** in M1. See [Not yet designed](#8-not-yet-designed).
 
 **Groups** — each is a header row (22 tall) plus a card, gap 8 between them; 14 between groups.
 
 Group header:
-- Left: pill, `radius/pill`, `surface/tint` fill, label `DAILY · 4` — **name · count**.
-- Right: group total in mono (`2h 20m`), then a 22×22 `+` button. The total is omitted
-  when the group is empty; the `+` never is.
+- Left: pill, `radius/pill`, `surface/tint` fill, label `DAILY · 3` — **name · remaining**.
+  The count is what is still unchecked, not the row count, so it falls as the user works.
+  It is **omitted at zero**: an empty group and a finished group both show the bare name.
+- Right: a 22×22 `+` button, alone. **No group total.**
+
+The group header's right side is now the `+` and nothing else, so the ledger column does not
+run through it. Rows still ledger against the card's right edge as before.
 
 Group card: `bg/raised`, `radius/md` (16), rows of 58 separated by 1px dividers inset to
 x=51.
@@ -191,18 +302,37 @@ Card
 │   ├── divider
 │   └── row 58
 ├── Now            ← 28 tall
-│   ├── "NOW 2:40 PM"   x=16, mono 10, +1.4 tracking, mint/300
-│   └── rule           x=98 → 350, 1.5px, mint/300, pill caps
+│   ├── "NOW"          x=16, mono 10, +1.4 tracking, mint/300
+│   └── rule           label's trailing edge + 10 → 350, 1.5px, mint/300, pill caps
 ├── row 58          ← ahead of now, on bg/raised
 ├── divider
 └── row 58
 ```
 
 The `Spent` block is a distinct sub-surface on `bg/field`. The rule's label sits left, the
-line runs from x=98 to the card's right edge.
+line runs to the card's right edge.
+
+**The rule now starts at roughly x=46, not x=98** — dropping the timestamp shortened the
+label. Measure it rather than hardcoding: the gap is **10** from whatever `NOW` renders to
+(the frame's original `NOW 2:40 PM` ran x=16→88 with the rule at 98), which keeps it correct
+when type scales (see [Type](#3-type)) and when the label is localised.
+
+**When the day window has closed** (see [The day window](#the-day-window)), the `Now` block is **not drawn at all.** Every Daily
+row is behind now, so the rule would sit at the foot of the card with nothing beneath it —
+and the `Spent` surface, having grown to cover the whole card, already says what the rule
+would. The card renders as one continuous `bg/field` block.
 
 **Empty group** (Weekly in the reference): card is 46 tall, one row — a dashed ring in the
-checkbox column at x=16 (22×22) and `Add a weekly task` at x=51. Blank is task-shaped.
+checkbox column at x=16 (22×22) and `Add a weekly task` at x=51. Blank is task-shaped. The
+pill above it reads `WEEKLY`, with no count.
+
+**Day closed** — the whole screen at 11:00 PM against a 9–9 window:
+
+- Readout becomes `Day's done`, or `Day's done · 3 left` if anything is unchecked (see [Content rules](#7-content-rules)).
+- The now-rule is gone; the Daily card is entirely `bg/field`.
+- Every unchecked Daily row reads `missed` (see [Task row](#5-task-row)), so the Daily pill's count is unchanged —
+  it counts unchecked rows, and missed rows are still unchecked.
+- Anytime and Weekly are untouched. They were never bound to the day.
 
 **Tab bar** — 3 items, 114 wide each, starting x=24: Today, Calendar, Browse. Icon 22×22,
 label 12 tall, 5 gap.
@@ -217,7 +347,7 @@ sheet. It exists to capture one line of text fast.
 - Title field at y=30 — Instrument Sans, live caret. Placeholder line `Add a note` below.
 - **Chip row** at y=92, 26 tall: `DAILY ▾` · `4:00 PM` · `45m` · `Deep work`. Mono 10 for
   the first three, Instrument Sans for the tag. Pill radius, `surface/tint`.
-- **Capacity readout** at y=131: `45m / leaves 6h 35m today`.
+- **Capacity readout** at y=131: `45m / leaves 5h 35m today`.
 - Action row at y=158: three 19×19 option glyphs left; a 38×38 filled `mint/500` submit
   button right.
 
@@ -238,7 +368,7 @@ Order, top to bottom:
    | When | `Today, 4:00 PM`, mono, + chevron |
    | Duration | `45m`, mono, + chevron |
    | Tag | `Deep work`, Instrument Sans, + chevron |
-5. Capacity readout at y=376 — `45m / leaves 6h 35m today`.
+5. Capacity readout at y=376 — `45m / leaves 5h 35m today`.
 6. **Subtasks** — eyebrow `SUBTASKS · 1/3` left, `ADD` right. Rows 40 tall, 18×18 checks
    at x=16, text at x=46, dividers inset to 46.
 7. **Delete task** — its own 47-tall row, `destructive`, icon + label at x=16/x=44.
@@ -277,10 +407,14 @@ Single column, gutter 24, content width 342.
 ## 7. Content rules
 
 - Durations: `45m`, `2h 20m`, `1h 25m`. No leading zeros, no `0h`.
-- Group labels are uppercase with the count appended: `DAILY · 4`. Middot, spaced.
+- Group labels are uppercase with the **remaining** count appended: `DAILY · 3`. Middot,
+  spaced. **Omit the count at zero** — `WEEKLY`, never `WEEKLY · 0`.
 - Clock times are 12-hour with a space: `4:00 PM`.
-- Capacity phrasing is fixed: `{planned} planned / {remaining} left today` on Today, and
+- Capacity phrasing is fixed: `{ahead} ahead / {remaining} left today` on Today, and
   `{duration} / leaves {remaining} today` on the sheets. Do not reword per platform.
+- **Once the day window has closed, Today's readout is replaced, not recalculated:**
+  `Day's done` when nothing is unchecked, `Day's done · {n} left` when something is. Never
+  print `0m left today` — the two halves would argue with each other.
 
 ---
 
@@ -292,6 +426,25 @@ Do not invent these — ask for a Figma frame.
 - Task `Missed` state beyond the component swatch.
 - Priority. `TeelaCore.Priority` has four cases; **no Meridian screen shows priority.**
   It is out of M1.
+- **Day-window editor.** Seven per-weekday windows, user-editable (see
+  [The day window](#the-day-window)). The model carries all seven from day one — they default
+  to identical `9:00 AM – 9:00 PM`, so it costs nothing and nothing is thrown away later. But
+  there is **no frame and no way to change the defaults in M1**, which is why the Today
+  readout is not a tap target: it must not look like an affordance that opens nothing. When
+  the frame lands, tap-to-edit on the readout is the intended entry point — a window a user
+  set once and can no longer find is the invisible parameter this whole change was made to
+  kill.
+- **Capacity, as a number distinct from the window.** The window is *availability* — when the
+  day opens and closes. Capacity would be *how much task-time actually fits inside it*, which
+  is always less. Today's readout currently compares demand against availability, so a heavy
+  day can still look roomy (`6h ahead / 12h left`). Making overcommitment bite needs a second
+  number, a second setting and a second thing on screen. Out of M1, and worth the wait.
+
+  **Do not solve this by shrinking the default window.** A work-hours default (9–17) was
+  considered and rejected: four of the six reference tasks — prescription, Call Dad, water the
+  plants — happen after 17:00, so the app would print `Day's done` and mark them `missed`
+  every evening. The window is a **waking day, not a work day.** Too wide only weakens a
+  signal; too narrow puts the app into states that are actively wrong.
 - Tag management, section reordering, week/day calendar views, search, settings, onboarding
   beyond sign-in.
 - Any empty state other than a group's.

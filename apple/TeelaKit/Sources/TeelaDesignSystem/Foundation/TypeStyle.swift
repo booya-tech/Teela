@@ -102,7 +102,7 @@ public extension View {
 
     /// Past one accessibility step the duration column has to reflow below the task
     /// title and the calendar cells have to restack. No Figma frame exists for either —
-    /// see `meridian-spec.md` §3 "Scaling". Raise this when one does.
+    /// see `meridian-spec.md` 3 "Scaling". Raise this when one does.
     func teelaTypeScaleCap() -> some View {
         dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }

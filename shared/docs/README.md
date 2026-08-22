@@ -154,7 +154,7 @@ Three sections of it are load-bearing beyond the measurements:
 - **Invariants** — the now-rule is the only non-hairline line; dividers always inset past
   the checkbox column; every group header carries a `+`; mono numbers right-align into one
   ledger column. Breaking one of these is what makes a screen stop looking like Teela.
-- **§8 Not yet designed** — Browse, the Missed state, priority, error and loading states.
+- **"Not yet designed"** — Browse, the Missed state, priority, error and loading states.
   *Do not invent these — ask for a Figma frame.*
 
 The 51px checkbox column is called out as load-bearing: it is the divider inset, the text
