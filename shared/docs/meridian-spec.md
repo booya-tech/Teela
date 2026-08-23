@@ -29,7 +29,7 @@ Every screen restates that one fact in its own register:
 | Screen | How it says it |
 |---|---|
 | Today | header — `1h 25m ahead / 6h 20m left today` |
-| Add task | readout under the chips — `45m / leaves 5h 35m today` |
+| Add task | readout under the chips — `45m / leaves 4h 10m today` |
 | Edit task | same readout, under the attribute rows |
 | Calendar | load bar per day cell; header — `27 tasks scheduled / 2 days full` |
 | Sign in | the app mark **is** the mechanism — `bg/field` block, `mint/300` rule, open `bg/raised` |
@@ -50,7 +50,7 @@ left today = clamp(end − max(now, start), 0 … end − start)
 The clamp is the whole design, and both ends of it matter:
 
 - **Before the window opens** the number sits at the window's full length. At 7:00 AM against
-  a 9–9 window it reads `12h 00m` and stays there until 9:00. It never counts hours the user
+  a 9–9 window it reads `12h` and stays there until 9:00. It never counts hours the user
   has declared off — and it never drops two hours on its own at 9:00, which is what an
   unclamped count would do.
 - **After the window closes** it floors at zero, and the readout is *replaced* rather than
@@ -347,7 +347,10 @@ sheet. It exists to capture one line of text fast.
 - Title field at y=30 — Instrument Sans, live caret. Placeholder line `Add a note` below.
 - **Chip row** at y=92, 26 tall: `DAILY ▾` · `4:00 PM` · `45m` · `Deep work`. Mono 10 for
   the first three, Instrument Sans for the tag. Pill radius, `surface/tint`.
-- **Capacity readout** at y=131: `45m / leaves 5h 35m today`.
+- **Capacity readout** at y=131: `45m / leaves 4h 10m today`. Over capacity it becomes
+  `45m / 40m over today`, second half `accent/coral` (see
+  [Content rules](#7-content-rules)). Same slot, same mono, same size — colour and wording
+  carry the state, nothing moves.
 - Action row at y=158: three 19×19 option glyphs left; a 38×38 filled `mint/500` submit
   button right.
 
@@ -368,7 +371,8 @@ Order, top to bottom:
    | When | `Today, 4:00 PM`, mono, + chevron |
    | Duration | `45m`, mono, + chevron |
    | Tag | `Deep work`, Instrument Sans, + chevron |
-5. Capacity readout at y=376 — `45m / leaves 5h 35m today`.
+5. Capacity readout at y=376 — `45m / leaves 4h 10m today`, with the same over-capacity
+   variant as the compose sheet.
 6. **Subtasks** — eyebrow `SUBTASKS · 1/3` left, `ADD` right. Rows 40 tall, 18×18 checks
    at x=16, text at x=46, dividers inset to 46.
 7. **Delete task** — its own 47-tall row, `destructive`, icon + label at x=16/x=44.
@@ -406,15 +410,35 @@ Single column, gutter 24, content width 342.
 
 ## 7. Content rules
 
-- Durations: `45m`, `2h 20m`, `1h 25m`. No leading zeros, no `0h`.
+- Durations: `45m`, `2h 20m`, `1h 25m`. No leading zeros, no `0h`, and **no `0m` tail** —
+  exactly one hour is `1h`, never `1h 00m`. A full 12-hour window is `12h`.
 - Group labels are uppercase with the **remaining** count appended: `DAILY · 3`. Middot,
   spaced. **Omit the count at zero** — `WEEKLY`, never `WEEKLY · 0`.
-- Clock times are 12-hour with a space: `4:00 PM`.
+- Clock times are 12-hour with a space: `4:00 PM`. **That is the reference form, not the only
+  form** — the app follows the OS 24-hour setting, so the same moment renders `16:00` for a
+  user who has it switched on. This spec and the Figma frames show the 12-hour form
+  throughout; a 24-hour build is **not** drift. Clock times appear in chips and attribute
+  rows, never in the ledger column, so the narrower form costs no layout.
 - Capacity phrasing is fixed: `{ahead} ahead / {remaining} left today` on Today, and
   `{duration} / leaves {remaining} today` on the sheets. Do not reword per platform.
+- **The sheets' `leaves` subtracts everything already committed, not just the task in hand:**
+
+  ```
+  leaves = remaining − ahead − {this task}
+  ```
+
+  Subtracting only the current task leaves the number motionless as the day fills — add
+  three tasks in a row and it reports the same figure all three times, which is how the
+  readout ends up ignored.
+- **When that goes negative the readout changes, and the minus is never drawn:**
+  `{duration} / {n} over today`, second half in `accent/coral`. `leaves -40m today` reads as
+  a rendering fault; `40m over today` reads as a fact. Today's header stays neutral — the
+  signal belongs at the moment of commitment, not on the day at large.
 - **Once the day window has closed, Today's readout is replaced, not recalculated:**
   `Day's done` when nothing is unchecked, `Day's done · {n} left` when something is. Never
-  print `0m left today` — the two halves would argue with each other.
+  print `0m left today` — the two halves would argue with each other. The *sheets* need no
+  special case: after close `remaining` is zero, so anything still outstanding puts `leaves`
+  negative and the over-capacity form takes over on its own.
 
 ---
 
