@@ -393,6 +393,27 @@ Order, top to bottom:
   - Days at capacity render the bar in `accent/coral`.
 - Leading and trailing days from adjacent months are shown, demoted.
 
+> **⚠ This section asks for a number that does not exist yet.** A day's *load* — the summed
+> duration of its tasks — is unambiguous and computable. **Capacity is not:**
+> [Not yet designed](#8-not-yet-designed) defers it out of M1 and states the distinction
+> plainly — the day window measures *availability*, not capacity.
+>
+> So of the four figures above, two cannot be built:
+>
+> | Figure | Needs | Buildable |
+> |---|---|---|
+> | `27 tasks scheduled` | a count | yes |
+> | bar width scaling with load | a sum | yes — but its **maximum** is capacity, so the scale is only half-defined |
+> | coral bar for "days at capacity" | capacity | **no** |
+> | `{n} days full` | capacity | **no** |
+>
+> **Do not close the gap with `load >= window.length`.** It looks obvious and it is the exact
+> mistake [Not yet designed](#8-not-yet-designed) warns about: nobody performs twelve hours of
+> tasks inside a twelve-hour window, so that threshold would essentially never fire, and it
+> would invent the capacity number by the back door — inside a screen that has not been
+> designed. `TeelaCore` therefore models `load` and stops; `isFull` and the coral state wait
+> for capacity to be designed properly.
+
 ### 6.5 Sign in (`107:66` / `115:147`)
 
 Single column, gutter 24, content width 342.
