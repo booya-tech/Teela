@@ -7,6 +7,8 @@
 
 import Foundation
 
+/// A span of whole minutes. Signed, because `leaves = remaining − ahead − thisTask` goes
+/// negative when the day is overcommitted, and that is a signal rather than an error.
 public struct Minutes: Hashable, Sendable, Comparable, AdditiveArithmetic {
     public let rawValue: Int
     
@@ -24,6 +26,9 @@ public struct Minutes: Hashable, Sendable, Comparable, AdditiveArithmetic {
     
     public var isNegative: Bool { rawValue < 0 }
     
+    /// Formats per meridian-spec.md "Content rules": `45m`, `2h 20m`, `1h`, `12h`.
+    /// No `0h` head, no `0m` tail, no zero-padded minutes. A sign belongs to the whole
+    /// value — `-1h 45m`, never `-1h -45m`.
     public var formatted: String {
         let total = abs(rawValue)
         let hours = total / 60
@@ -51,6 +56,8 @@ public struct Minutes: Hashable, Sendable, Comparable, AdditiveArithmetic {
     }
 }
 
+// A bare number on the wire, not a wrapper object. Persistence is coming and the format
+// should stay dull.
 extension Minutes: Codable {
     public init(from decoder: any Decoder) throws {
         let container = try decoder.singleValueContainer()

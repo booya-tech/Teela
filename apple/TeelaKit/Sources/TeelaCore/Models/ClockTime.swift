@@ -7,6 +7,9 @@
 
 import Foundation
 
+/// A moment within a single day, held as minutes from midnight. The storage type for the
+/// day window — meridian-spec.md keeps a window as two clock times, never a start plus a
+/// length.
 public struct ClockTime: Hashable, Sendable, Comparable {
     private static let minutesPerday = 1440 // 24 hours
     
@@ -38,6 +41,8 @@ public struct ClockTime: Hashable, Sendable, Comparable {
         lhs.minutesFromMidnight < rhs.minutesFromMidnight
     }
     
+    /// Built by hand rather than through `DateFormatter`: the spec fixes the shape, and ICU
+    /// output shifts between OS versions. Only the 12-vs-24 preference comes from the locale.
     public func formatted(locale: Locale = .autoupdatingCurrent) -> String {
         let hour = minutesFromMidnight / 60
         let minute = String(format: "%02d", minutesFromMidnight % 60)
