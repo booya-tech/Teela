@@ -64,7 +64,7 @@ public struct CalendarDay: Hashable, Sendable, Comparable {
         (lhs.year, lhs.month, lhs.day) < (rhs.year, rhs.month, rhs.day)
     }
     
-    // Gregorian arithmatic rather than a Calendar lookup, so validation stays
+    // Gregorian arithmetic rather than a Calendar lookup, so validation stays
     // deterministic and independent of the device's region
     private static func daysIn(month: Int, year: Int) -> Int {
         switch month {

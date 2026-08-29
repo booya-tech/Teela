@@ -55,8 +55,13 @@ public struct TaskItem: Identifiable, Hashable, Sendable, Codable {
 extension Sequence where Element == TaskItem {
     /// A day's load is the sum of its durations. Deliberately no `isFull` — that needs a
     /// capacity number the spec has not designed. See meridian-spec.md 6.4.
+    ///
+    /// Only `.daily` counts. Anytime and Weekly can carry a `day`, but the spec gives it no
+    /// meaning there — the same way they can carry a `slot` that `state(at:window:)` ignores.
+    /// Guarding at the read site rather than making the field unrepresentable, because
+    /// Weekly's week-scoping is undesigned and the shape would be a guess.
     public func load(on day: CalendarDay) -> Minutes {
-        lazy.filter { $0.day == day && !$0.isDeleted }
+        lazy.filter { $0.section == .daily && $0.day == day && !$0.isDeleted }
             .compactMap(\.duration)
             .sum()
     }

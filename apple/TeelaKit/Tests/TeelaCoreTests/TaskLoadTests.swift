@@ -60,6 +60,20 @@ struct TaskLoadTests {
         #expect([Self.task(nil), Self.task(45)].load(on: Self.third).formatted == "45m")
     }
 
+    // Anytime and Weekly have no slots, so a day on one of them means nothing — the Calendar
+    // bar must not grow for a task that is not actually on that day.
+    @Test("counts daily tasks only", arguments: [Section.anytime, .weekly])
+    func ignoresOtherSections(section: Section) {
+        let tasks = [Self.task(45), Self.task(120, section: section)]
+        #expect(tasks.load(on: Self.third).formatted == "45m")
+    }
+
+    @Test("a day of nothing but anytime work carries no load")
+    func nonDailyOnly() {
+        let tasks = [Self.task(30, section: .anytime), Self.task(15, section: .weekly)]
+        #expect(tasks.load(on: Self.third) == .zero)
+    }
+
     @Test("an empty day carries no load")
     func emptyDay() {
         #expect([TaskItem]().load(on: Self.third) == .zero)
