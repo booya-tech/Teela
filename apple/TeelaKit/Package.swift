@@ -14,7 +14,8 @@ let package = Package(
     ],
     products: [
         .library(name: "TeelaCore", targets: ["TeelaCore"]),
-        .library(name: "TeelaDesignSystem", targets: ["TeelaDesignSystem"])
+        .library(name: "TeelaDesignSystem", targets: ["TeelaDesignSystem"]),
+        .library(name: "TeelaFeatures", targets: ["TeelaFeatures"])
     ],
     targets: [
         .target(
@@ -26,6 +27,13 @@ let package = Package(
         .target(
             name: "TeelaDesignSystem",
             resources: [.process("Resources")],
+            swiftSettings: [.swiftLanguageMode(.v6)]
+        ),
+        // The first thing to import both. The design system stays domain-agnostic, so
+        // composition has to happen a layer up.
+        .target(
+            name: "TeelaFeatures",
+            dependencies: ["TeelaCore", "TeelaDesignSystem"],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
         .testTarget(
