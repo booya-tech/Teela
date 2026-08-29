@@ -102,3 +102,18 @@ extension CalendarDay: Codable {
         try container.encode(String(format: "%04d-%02d-%02d", year, month, day))
     }
 }
+
+public extension CalendarDay {
+    /// `3 August`, per meridian-spec.md 6.1.
+    ///
+    /// Month names are English, as `Minutes.formatted` hardcodes `h` and `m`. Localisation is
+    /// deferred for the whole content layer, not just here.
+    var formatted: String {
+        "\(day) \(Self.monthNames[month - 1])"
+    }
+    
+    private static let monthNames = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+    ]
+}

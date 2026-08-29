@@ -20,5 +20,5 @@ public enum Section: String, CaseIterable, Codable, Sendable, Identifiable {
     public var isTimeBound: Bool { self == .daily }
     
     /// Views uppercase this themselves; the eyebrow type style already carries `.uppercase`.
-    public var name: String { rawValue.capitalized }
+    public var name: String { rawValue.capitalized }    
 }
