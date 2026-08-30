@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		C0F1B8653028C43900D7A396 /* TeelaCore in Frameworks */ = {isa = PBXBuildFile; productRef = C0F1B8643028C43900D7A396 /* TeelaCore */; };
 		C0F1B8673028C43B00D7A396 /* TeelaDesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = C0F1B8663028C43B00D7A396 /* TeelaDesignSystem */; };
+		C0F1B8693028C43D00D7A396 /* TeelaFeatures in Frameworks */ = {isa = PBXBuildFile; productRef = C0F1B8683028C43D00D7A396 /* TeelaFeatures */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -31,6 +32,7 @@
 			files = (
 				C0F1B8653028C43900D7A396 /* TeelaCore in Frameworks */,
 				C0F1B8673028C43B00D7A396 /* TeelaDesignSystem in Frameworks */,
+				C0F1B8693028C43D00D7A396 /* TeelaFeatures in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -84,6 +86,7 @@
 			packageProductDependencies = (
 				C0F1B8643028C43900D7A396 /* TeelaCore */,
 				C0F1B8663028C43B00D7A396 /* TeelaDesignSystem */,
+				C0F1B8683028C43D00D7A396 /* TeelaFeatures */,
 			);
 			productName = Teela;
 			productReference = C0F1B83A3028499700D7A396 /* Teela.app */;
@@ -379,6 +382,10 @@
 		C0F1B8663028C43B00D7A396 /* TeelaDesignSystem */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = TeelaDesignSystem;
+		};
+		C0F1B8683028C43D00D7A396 /* TeelaFeatures */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TeelaFeatures;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
