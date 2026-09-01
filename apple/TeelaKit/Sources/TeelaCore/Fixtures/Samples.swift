@@ -43,7 +43,8 @@ public extension TaskItem {
             slot: ClockTime(hour: 9, minute: 30),
             duration: Minutes(25),
             tag: Tag.personal.id,
-            completedAt: Date(timeIntervalSince1970: 1_785_000_000)
+            completedAt: Date(timeIntervalSince1970: 1_785_000_000),
+            updatedAt: updated(1)
         ),
         TaskItem(
             id: id(2),
@@ -52,7 +53,8 @@ public extension TaskItem {
             day: .sampleDay,
             slot: ClockTime(hour: 13, minute: 0),
             duration: Minutes(30),
-            tag: Tag.work.id
+            tag: Tag.work.id,
+            updatedAt: updated(2)
         ),
         TaskItem(
             id: id(3),
@@ -61,7 +63,8 @@ public extension TaskItem {
             day: .sampleDay,
             slot: ClockTime(hour: 16, minute: 0),
             duration: Minutes(45),
-            tag: Tag.deepWork.id
+            tag: Tag.deepWork.id,
+            updatedAt: updated(3)
         ),
         // No slot on purpose — an errand you run when you get to it. Sits below the rule while
         // the window is open, and is missed once it closes.
@@ -71,26 +74,34 @@ public extension TaskItem {
             section: .daily,
             day: .sampleDay,
             duration: Minutes(40),
-            tag: Tag.errands.id
+            tag: Tag.errands.id,
+            updatedAt: updated(4)
         ),
         TaskItem(
             id: id(5),
             title: "Call Dad",
             section: .anytime,
             duration: Minutes(30),
-            tag: Tag.personal.id
+            tag: Tag.personal.id,
+            updatedAt: updated(5)
         ),
         TaskItem(
             id: id(6),
             title: "Water the plants",
             section: .anytime,
             duration: Minutes(15),
-            tag: Tag.home.id
+            tag: Tag.home.id,
+            updatedAt: updated(6)
         )
     ]
 
     private static func id(_ n: Int) -> UUID {
         UUID(uuidString: "11111111-0000-0000-0000-\(String(format: "%012d", n))")!
+    }
+
+    /// Fixed and distinct, so a sample never varies between runs and the six stay orderable.
+    private static func updated(_ n: Int) -> Date {
+        Date(timeIntervalSince1970: 1_785_000_000 + TimeInterval(n))
     }
 }
 
