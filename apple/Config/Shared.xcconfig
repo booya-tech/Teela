@@ -1,3 +1,12 @@
+//
+//  Shared.xcconfig
+//  Teela
+//
+//  Settings every configuration agrees on. Anything that differs between dev and prod is
+//  expressed here as a variable and filled in by the three files that include this one, so
+//  there is one place that spells out the shape of a bundle id and three that vary it.
+//
+
 // Defined empty so a configuration that forgets to set it yields the production id
 // rather than the literal `$(BUNDLE_ID_SUFFIX)`.
 BUNDLE_ID_SUFFIX =

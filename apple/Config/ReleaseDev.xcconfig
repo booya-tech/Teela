@@ -1,5 +1,15 @@
-// Release build settings, dev environment — an archivable TestFlight build that still
-// points at dev. `#if DEBUG` is off here while `#if TEELA_DEV` is on.
+//
+//  ReleaseDev.xcconfig
+//  Teela
+//
+//  The reason this project has two schemes rather than one. An optimized, archivable build
+//  that still points at the dev environment, so a TestFlight build can be handed to whoever
+//  is working on the API and exercised against a real client without touching production.
+//
+//  Same bundle id and display name as Debug — it is the same environment, only built the way
+//  a shipping app is built. `#if DEBUG` is off here while `#if TEELA_DEV` is on.
+//
+
 #include "Shared.xcconfig"
 
 BUNDLE_ID_SUFFIX = .dev

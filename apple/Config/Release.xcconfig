@@ -1,3 +1,12 @@
+//
+//  Release.xcconfig
+//  Teela
+//
+//  The App Store build. The only configuration that carries the production bundle id, and
+//  the only one without `TEELA_DEV` — so production keys and endpoints are the ones the
+//  compiler keeps, and development ones are stripped rather than merely unused.
+//
+
 #include "Shared.xcconfig"
 
 INFOPLIST_KEY_CFBundleDisplayName = Teela

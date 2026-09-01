@@ -21,6 +21,9 @@ public struct TaskItem: Identifiable, Hashable, Sendable, Codable {
     public var completedAt: Date?
     public var deletedAt: Date?
 
+    /// Lets a later sync layer tell which of two versions of the same `id` is newer.
+    public var updatedAt: Date
+
     public init(
         id: UUID = UUID(),
         title: String,
@@ -32,7 +35,8 @@ public struct TaskItem: Identifiable, Hashable, Sendable, Codable {
         tag: Tag.ID? = nil,
         subtasks: [Subtask] = [],
         completedAt: Date? = nil,
-        deletedAt: Date? = nil
+        deletedAt: Date? = nil,
+        updatedAt: Date = Date()
     ) {
         self.id = id
         self.title = title
@@ -45,6 +49,7 @@ public struct TaskItem: Identifiable, Hashable, Sendable, Codable {
         self.subtasks = subtasks
         self.completedAt = completedAt
         self.deletedAt = deletedAt
+        self.updatedAt = updatedAt
     }
 
     public var isDone: Bool { completedAt != nil }

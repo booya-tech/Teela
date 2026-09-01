@@ -1,3 +1,11 @@
+//
+//  Debug.xcconfig
+//  Teela
+//
+//  Daily development. Points at the dev environment and installs alongside a production
+//  build rather than over it.
+//
+
 #include "Shared.xcconfig"
 
 BUNDLE_ID_SUFFIX = .dev
