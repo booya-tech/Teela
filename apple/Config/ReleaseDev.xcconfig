@@ -1,0 +1,9 @@
+// Release build settings, dev environment — an archivable TestFlight build that still
+// points at dev. `#if DEBUG` is off here while `#if TEELA_DEV` is on.
+#include "Shared.xcconfig"
+
+BUNDLE_ID_SUFFIX = .dev
+
+INFOPLIST_KEY_CFBundleDisplayName = Teela Dev
+
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) TEELA_DEV

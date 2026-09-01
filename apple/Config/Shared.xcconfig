@@ -1,0 +1,5 @@
+// Defined empty so a configuration that forgets to set it yields the production id
+// rather than the literal `$(BUNDLE_ID_SUFFIX)`.
+BUNDLE_ID_SUFFIX =
+
+PRODUCT_BUNDLE_IDENTIFIER = com.boopannachai.Teela$(BUNDLE_ID_SUFFIX)
