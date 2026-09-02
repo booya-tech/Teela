@@ -10,6 +10,10 @@ import TeelaDesignSystem
 
 @main
 struct TeelaApp: App {
+    init() {
+        CrashReporting.start()
+    }
+
     var body: some Scene {
         WindowGroup {
             ContentView()
